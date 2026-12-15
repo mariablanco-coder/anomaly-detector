@@ -1,0 +1,68 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "anomaly-detector"
+version = "0.1.0"
+description = "Explainable anomaly detection for time series: MAD, STL decomposition and Isolation Forest."
+readme = "README.md"
+requires-python = ">=3.10"
+authors = [{ name = "María Udrea" }]
+keywords = ["anomaly-detection", "time-series", "statistics", "stl", "mad"]
+
+# ─── Dependencias mínimas (Fase 1) ───
+# pandas + numpy: manipulación de series
+# statsmodels: STL decomposition
+# typer + rich: CLI amigable
+dependencies = [
+    "pandas>=2.0",
+    "numpy>=1.24",
+    "statsmodels>=0.14",
+    "typer[all]>=0.12",
+    "rich>=13.0",
+    "python-dotenv>=1.0",
+]
+
+# ─── Extras opcionales ───
+# El usuario instala solo lo que necesita:
+#   pip install anomaly-detector[sql]      # para leer de BBDD
+#   pip install anomaly-detector[iforest]  # para Fase 3
+#   pip install anomaly-detector[prophet]  # para Fase 3
+[project.optional-dependencies]
+sql = [
+    "sqlalchemy>=2.0",
+    "firebirdsql>=1.2",              # driver Firebird en Python puro (sin fbclient.dll)
+]
+iforest = ["scikit-learn>=1.4"]
+prophet = ["prophet>=1.1"]
+dev = [
+    "pytest>=8.0",
+    "pytest-cov>=5.0",
+    "ruff>=0.6",
+    "mypy>=1.10",
+]
+
+[project.scripts]
+anomaly-detector = "anomaly_detector.cli:app"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["anomaly_detector*"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "N", "UP", "B", "SIM"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+addopts = "-v --tb=short"
+
+[tool.mypy]
+python_version = "3.10"
+strict = true
+ignore_missing_imports = true
